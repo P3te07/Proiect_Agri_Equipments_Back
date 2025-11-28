@@ -10,18 +10,34 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private usersService: UsersService,
     private configService: ConfigService,
   ) {
+    const secret = configService.get<string>('JWT_SECRET') || 'default-secret-change-this';
+    console.log('🔐 JWT Strategy initialized');
+    console.log('🔑 JWT Secret (first 10 chars):', secret.substring(0, 10));
+    
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_SECRET') || 'default-secret-change-this',
+      secretOrKey: secret,
     });
   }
 
   async validate(payload: any) {
-    const user = await this.usersService.findOne(payload.sub);
-    if (!user) {
-      throw new UnauthorizedException();
+    console.log('🔍 JWT Strategy validate called');
+    console.log('📦 Payload:', payload);
+    
+    try {
+      const user = await this.usersService.findOne(payload.sub);
+      
+      if (!user) {
+        console.log('❌ User not found in database');
+        throw new UnauthorizedException('User not found');
+      }
+      
+      console.log('✅ User validated:', user.email);
+      return user;
+    } catch (error) {
+      console.error('❌ Validation error:', error);
+      throw new UnauthorizedException('Invalid token');
     }
-    return user;
   }
 }

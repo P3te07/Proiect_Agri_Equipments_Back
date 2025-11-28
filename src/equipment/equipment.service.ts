@@ -12,11 +12,19 @@ export class EquipmentService {
   ) {}
 
   async create(createEquipmentDto: CreateEquipmentDto, ownerId?: string): Promise<Equipment> {
+    console.log('📝 Creating equipment...');
+    console.log('Data:', createEquipmentDto);
+    console.log('Owner ID:', ownerId);
+    
     const equipment = this.equipmentRepository.create({
       ...createEquipmentDto,
       ownerId,
     });
-    return await this.equipmentRepository.save(equipment);
+    
+    const savedEquipment = await this.equipmentRepository.save(equipment);
+    console.log('✅ Equipment created with ID:', savedEquipment.id);
+    
+    return savedEquipment;
   }
 
   async findAll(): Promise<Equipment[]> {
@@ -66,6 +74,8 @@ export class EquipmentService {
       throw new ForbiddenException('You can only delete your own equipment');
     }
     
+    console.log('🗑️ Deleting equipment:', equipment.name);
     await this.equipmentRepository.delete(id);
+    console.log('✅ Equipment deleted successfully');
   }
 }

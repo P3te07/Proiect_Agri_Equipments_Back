@@ -1,11 +1,16 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   
-  // Enable CORS with detailed logging
+  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+    prefix: '/uploads/',
+  });
+  
   app.enableCors({
     origin: 'http://localhost:4200',
     credentials: true,
@@ -14,8 +19,8 @@ async function bootstrap() {
   });
   
   console.log('✅ CORS enabled for: http://localhost:4200');
+  console.log('📁 Static files served from: uploads/');
   
-  // Global validation pipe
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
